@@ -1,1 +1,176 @@
-[]
+[
+    {
+        "mood":  "Background Music",
+        "track":  "A3",
+        "title":  "Alexander Ehlers Doomed",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/Alexander_Ehlers_Doomed.mp3"
+    },
+    {
+        "mood":  "Background Music",
+        "track":  "A3",
+        "title":  "Alexander Ehlers Flags",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/Alexander_Ehlers_Flags.mp3"
+    },
+    {
+        "mood":  "Background Music",
+        "track":  "A3",
+        "title":  "Alexander Ehlers Great mission",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/Alexander_Ehlers_Great_mission.mp3"
+    },
+    {
+        "mood":  "Background Music",
+        "track":  "A3",
+        "title":  "Alexander Ehlers Spacetime",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/Alexander_Ehlers_Spacetime.mp3"
+    },
+    {
+        "mood":  "Background Music",
+        "track":  "A3",
+        "title":  "Alexander Ehlers Twists",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/Alexander_Ehlers_Twists.mp3"
+    },
+    {
+        "mood":  "Background Music",
+        "track":  "A3",
+        "title":  "Alexander Ehlers Waking the devil",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/Alexander_Ehlers_Waking_the_devil.mp3"
+    },
+    {
+        "mood":  "Background Music",
+        "track":  "A3",
+        "title":  "Alexander Ehlers Warped",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/Alexander_Ehlers_Warped.mp3"
+    },
+    {
+        "mood":  "Background Music",
+        "track":  "A3",
+        "title":  "Loop Menu",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/Loop_Menu.wav"
+    },
+    {
+        "mood":  "Background Music",
+        "track":  "A3",
+        "title":  "spaceship",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/spaceship.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "alarm loop1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_alarm_loop1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "coin cluster1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_coin_cluster1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "damage hit1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_damage_hit1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "deathscream alien1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_deathscream_alien1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "exp cluster1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_exp_cluster1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "lowhealth alarmloop1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_lowhealth_alarmloop1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "menu move1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_menu_move1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "menu select1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_menu_select1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "movement dooropen1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_movement_dooropen1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "sound bling",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_sound_bling.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "sound depressurizing",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_sound_depressurizing.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "sound mechanicalnoise1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_sound_mechanicalnoise1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "sound nagger1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_sound_nagger1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "sound neutral1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_sound_neutral1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "sound noise",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_sound_noise.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "sound poweron",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_sound_poweron.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "sound refereewhistle",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_sound_refereewhistle.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "sound shutdown1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_sound_shutdown1.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "sound vaporizing",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_sound_vaporizing.wav"
+    },
+    {
+        "mood":  "SFX",
+        "track":  "A2",
+        "title":  "sounds Blip1",
+        "src":  "https://github.com/siddhartha-dev651/Zafra/releases/download/audio-v1/sfx_sounds_Blip1.wav"
+    }
+]
