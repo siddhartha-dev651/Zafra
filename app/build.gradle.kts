@@ -12,7 +12,7 @@ val keys = Properties().apply {
 android {
     namespace = "com.family.zafra"
     compileSdk = 35
-    defaultConfig { applicationId = "com.family.zafra"; minSdk = 26; targetSdk = 35; versionCode = 7; versionName = "1.0"; ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } }
+    defaultConfig { applicationId = "com.family.zafra"; minSdk = 26; targetSdk = 35; versionCode = 2; versionName = "1.1"; ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     signingConfigs {
