@@ -22,7 +22,7 @@ fun openAudio(context: Context, uri: Uri): Pair<MediaExtractor, MediaFormat> {
         ex.setDataSource(context, uri, null)
         val track = (0 until ex.trackCount).firstOrNull {
             ex.getTrackFormat(it).getString(MediaFormat.KEY_MIME)!!.startsWith("audio/")
-        } ?: error("Is file mein audio nahi hai")
+        } ?: error("No audio found in this file")
         ex.selectTrack(track)
         return ex to ex.getTrackFormat(track)
     } catch (e: Exception) { ex.release(); throw e }
@@ -47,7 +47,7 @@ private fun displayHeight(context: Context, uri: Uri): Int {
 }
 
 /** Preview ke liye half-res copy; export hamesha original se hota hai. */
-fun MixViewModel.makeProxy() = longJob("Half Res preview ban raha hai") {
+fun MixViewModel.makeProxy() = longJob("Creating Half Res preview...") {
     val video = mix.value.video ?: return@longJob
     val context = getApplication<Application>()
     val height = withContext(Dispatchers.IO) { displayHeight(context, video) }

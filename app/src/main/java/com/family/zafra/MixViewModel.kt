@@ -58,28 +58,31 @@ class MixViewModel(app: Application) : AndroidViewModel(app) {
         val wave = cachedWaveform(ctx, uri)
         edit { m -> m.copy(clips = m.clips.map { if (it.id == c.id) it.copy(wave = wave) else it }) }
     }
-    fun setVideo(uri: Uri) = job("Video load ho raha hai") {
+    fun setVideo(uri: Uri) = job("Loading video...") {
         val ms = duration(uri)
         captions.value = emptyList()
         proxy.value = null
         edit { Mix(video = uri, videoMs = ms, videoVol = it.videoVol, musicVol = it.musicVol) }
     }
-    fun add(track: Track, uri: Uri, startMs: Long) = job("Audio add ho raha hai") { insert(track, uri, track.label, startMs) }
+    fun add(track: Track, uri: Uri, startMs: Long) = job("Adding audio...") {
+        val name = uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.')?.take(24) ?: track.label
+        insert(track, uri, name, startMs)
+    }
 
-    fun addFromLibrary(item: LibItem, startMs: Long) = job("${item.title} la rahe hain") {
+    fun addFromLibrary(item: LibItem, startMs: Long) = job("Loading ${item.title}...") {
         val file = withContext(Dispatchers.IO) {
             val f = File(ctx.filesDir, "lib_${item.src.hashCode()}.${item.src.substringAfterLast('.')}")
             if (!f.exists()) {
                 val tmp = File(f.path + ".part")
                 val input = if (item.src.startsWith("https://")) URL(item.src).openStream() else ctx.assets.open(item.src)
                 input.use { i -> tmp.outputStream().use { i.copyTo(it) } }
-                check(tmp.renameTo(f)) { "File save nahi hui" }
+                check(tmp.renameTo(f)) { "Could not save file" }
             }
             f
         }
         insert(item.track, Uri.fromFile(file), item.title, startMs)
     }
-    fun extractAudio() = job("Video se audio nikal rahe hain") { extractToA1() }
+    fun extractAudio() = job("Extracting audio...") { extractToA1() }
     suspend fun extractToA1() {
         val video = mix.value.video ?: return
         val out = File(ctx.filesDir, "extract_${System.currentTimeMillis()}.m4a")
@@ -87,17 +90,18 @@ class MixViewModel(app: Application) : AndroidViewModel(app) {
             start(EditedMediaItem.Builder(MediaItem.fromUri(video)).setRemoveVideo(true).build(), out.path)
         }
         insert(Track.A1, Uri.fromFile(out), "Extracted", 0)
-        edit { it.copy(videoVol = 0f) } // double awaaz na aaye
+        edit { it.copy(videoVol = 0f) }
     }
-    fun voiceover(startMs: Long) = job("Recording") {
+    fun voiceover(startMs: Long) = job("Recording...") {
         val file = File(ctx.filesDir, "vo_${System.currentTimeMillis()}.wav")
         try { record(file) { recording.value } } finally { recording.value = false }
         insert(Track.A1, Uri.fromFile(file), "Voiceover", startMs)
     }
-    fun export() = longJob("Export ho raha hai") {
+    fun export() = longJob("Exporting video...") {
         val out = File(ctx.getExternalFilesDir(Environment.DIRECTORY_MOVIES), "zafra_${System.currentTimeMillis()}.mp4")
         val comp = composition(mix.value, videoEffects(ctx, grade) + lookEffects(look.value) + captionEffects(captions.value))
         transform(ctx, out) { start(comp, out.path) }
         saveToZafra(ctx, out)
+        done.value = "Exported to Movies/Zafra"
     }
 }

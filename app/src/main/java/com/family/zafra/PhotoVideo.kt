@@ -139,7 +139,7 @@ private fun slideshow(context: Context, photos: List<Uri>, song: Uri, durations:
     )).build()
 }
 
-fun MixViewModel.photoVideo(context: Context, photos: List<Uri>, song: Uri) = longJob("Beat-sync video ban raha hai") {
+fun MixViewModel.photoVideo(context: Context, photos: List<Uri>, song: Uri) = longJob("Creating beat-sync video...") {
     val durations = BeatDetector.durations(beatsOf(context, song), photos.size)
     val out = File(context.getExternalFilesDir(Environment.DIRECTORY_MOVIES), "zafra_photos_${System.currentTimeMillis()}.mp4")
     val composition = slideshow(context, photos, song, durations)
@@ -162,7 +162,7 @@ fun PhotoSheet(vm: MixViewModel, busy: Boolean, close: () -> Unit) {
                 Text("Choose 5-30 photos (${photos.size} selected)")
             }
             OutlinedButton({ pickSong.launch(arrayOf("audio/*")) }) { Text(if (song == null) "Choose song" else "Change song") }
-            Text("Naya video bante hi current timeline replace ho jayegi.")
+            Text("Creating a new video will replace the current timeline.")
             Button(
                 { song?.let { vm.photoVideo(context, photos, it) }; close() },
                 enabled = !busy && photos.size in 5..30 && song != null

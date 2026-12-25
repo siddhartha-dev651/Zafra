@@ -19,7 +19,6 @@ import java.io.File
 
 data class Progress(val title: String, val percent: Int? = null)
 
-/** Lambe kaam Activity se alag scope mein chalte hain; ek waqt par ek hi. */
 object Jobs {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val state = MutableStateFlow<Progress?>(null)
@@ -27,27 +26,36 @@ object Jobs {
 }
 
 fun MixViewModel.longJob(message: String, block: suspend () -> Unit): Job {
-    Jobs.current?.takeIf { it.isActive }?.let { done.value = "Ek kaam pehle se chal raha hai"; return it }
+    Jobs.current?.takeIf { it.isActive }?.let { done.value = "Another task is already running"; return it }
     val app = getApplication<Application>()
+    done.value = ""
     edit { it.copy(status = message) }
     Jobs.state.value = Progress(message)
     val job = Jobs.scope.launch(start = CoroutineStart.LAZY) {
-        var result = "Ho gaya"
+        var result = "Completed"
+        var detail = "Saved to Movies/Zafra"
         try {
             block()
             edit { it.copy(status = "") }
+            if (done.value.isNotEmpty()) detail = done.value
         } catch (e: CancellationException) {
-            result = "Cancel ho gaya"
+            result = "Cancelled"
+            detail = message
             edit { it.copy(status = "") }
             throw e
-        } catch (e: Throwable) { // OOM bhi yahin pakda jaata hai
-            result = "Failed: ${e.message}"
-            edit { it.copy(status = result) }
+        } catch (e: Throwable) {
+            result = "Failed"
+            detail = e.message ?: "Unknown error"
+            edit { it.copy(status = "Failed: $detail") }
         } finally {
             Jobs.state.value = null
             channel(app)
             app.getSystemService(NotificationManager::class.java).notify(2, NotificationCompat.Builder(app, CHANNEL)
-                .setSmallIcon(android.R.drawable.stat_sys_upload_done).setContentTitle(result).setContentText(message).build())
+                .setSmallIcon(android.R.drawable.stat_sys_upload_done)
+                .setContentTitle(result)
+                .setContentText(detail)
+                .setAutoCancel(true)
+                .build())
         }
     }
     Jobs.current = job
@@ -107,7 +115,7 @@ class ExportService : Service() {
             else -> 0
         }
         ServiceCompat.startForeground(this, 1, notification(Jobs.state.value), type)
-        if (wakeLock == null) wakeLock = getSystemService(PowerManager::class.java) // screen lock par CPU jaagta rahe
+        if (wakeLock == null) wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "zafra:export").apply { acquire(3 * 60 * 60 * 1000L) }
         watcher?.cancel()
         watcher = scope.launch {

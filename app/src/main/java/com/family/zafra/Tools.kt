@@ -95,19 +95,19 @@ fun statusParts(energy: List<Float>, hopMs: Double, totalMs: Long): List<LongRan
     return parts
 }
 
-fun MixViewModel.removeSilence(context: Context, db: Float, pauseMs: Long) = longJob("Silence hata rahe hain") {
+fun MixViewModel.removeSilence(context: Context, db: Float, pauseMs: Long) = longJob("Removing silence...") {
     val video = mix.value.video ?: return@longJob
     val (energy, hop) = energyOf(context, video)
     val ranges = keepRanges(energy, hop, mix.value.videoMs, db, pauseMs)
-    require(ranges.isNotEmpty()) { "Poora video silent nikla, threshold kam karein" }
+    require(ranges.isNotEmpty()) { "Entire video detected as silent, lower the threshold" }
     val out = temp(context, "Zafra_jumpcut")
     val sequence = EditedMediaItemSequence.Builder(ranges.map { item(video, it.first, it.last) }).build()
     transform(context, out) { start(Composition.Builder(listOf(sequence)).build(), out.path) }
     saveToZafra(context, out)
-    done.value = "Movies/Zafra mein save: ${(mix.value.videoMs - ranges.sumOf { it.last - it.first }) / 1000}s silence hata"
+    done.value = "Saved to Movies/Zafra: removed ${(mix.value.videoMs - ranges.sumOf { it.last - it.first }) / 1000}s of silence"
 }
 
-fun MixViewModel.splitStatus(context: Context) = longJob("Status parts ban rahe hain") {
+fun MixViewModel.splitStatus(context: Context) = longJob("Splitting status parts...") {
     val video = mix.value.video ?: return@longJob
     val (energy, hop) = energyOf(context, video)
     val parts = statusParts(energy, hop, mix.value.videoMs)
@@ -117,10 +117,10 @@ fun MixViewModel.splitStatus(context: Context) = longJob("Status parts ban rahe 
         transform(context, out) { start(item(video, range.first, range.last), out.path) }
         saveToZafra(context, out)
     }
-    done.value = "${parts.size} parts Movies/Zafra mein save"
+    done.value = "Saved ${parts.size} parts to Movies/Zafra"
 }
 
-fun MixViewModel.compress(context: Context, targetMb: Int) = longJob("Compress ho raha hai") {
+fun MixViewModel.compress(context: Context, targetMb: Int) = longJob("Compressing video...") {
     val video = mix.value.video ?: return@longJob
     val (width, height) = withContext(Dispatchers.IO) {
         val r = MediaMetadataRetriever()
@@ -134,7 +134,7 @@ fun MixViewModel.compress(context: Context, targetMb: Int) = longJob("Compress h
     }
     val limit = targetMb * 1_000_000L
     var bitrate = (limit * 8 * .93 / (mix.value.videoMs / 1000.0) - 135_000).toInt() // 135k audio ke liye
-    require(bitrate >= 100_000) { "Video $targetMb MB ke liye bahut lamba hai, pehle split karein" }
+    require(bitrate >= 100_000) { "Video is too long for $targetMb MB, split it first" }
     val side = when { bitrate >= 2_500_000 -> 1080; bitrate >= 1_200_000 -> 720; bitrate >= 600_000 -> 480; else -> 360 }
     val scaled = (height * minOf(1f, side.toFloat() / minOf(width, height)) / 2).toInt() * 2
     val source = EditedMediaItem.Builder(MediaItem.fromUri(video))
@@ -147,13 +147,13 @@ fun MixViewModel.compress(context: Context, targetMb: Int) = longJob("Compress h
         val size = out.length()
         if (size <= limit) {
             saveToZafra(context, out)
-            done.value = "${"%.1f".format(size / 1e6)} MB file Movies/Zafra mein save"
+            done.value = "Saved ${"%.1f".format(size / 1e6)} MB file to Movies/Zafra"
             return@longJob
         }
         out.delete()
         if (attempt == 0) bitrate = (bitrate * (limit.toDouble() / size) * .9).toInt()
     }
-    error("Is phone ka encoder $targetMb MB se neeche nahi la paya")
+    error("Device encoder could not compress below $targetMb MB")
 }
 
 /** logo = chhota PNG base64, taaki recipe ke saath dusre phone par bhi jaaye. */
@@ -195,7 +195,7 @@ fun MixViewModel.recipeJson(): String {
 
 fun MixViewModel.applyRecipe(context: Context, text: String) {
     val j = JSONObject(text)
-    require(j.getString("type") == "zafra-recipe" && j.getInt("version") == 1) { "Yeh Zafra recipe nahi hai" }
+    require(j.getString("type") == "zafra-recipe" && j.getInt("version") == 1) { "Not a valid Zafra recipe file" }
     val v = j.getJSONArray("grade").let { a -> FloatArray(8) { a.getDouble(it).toFloat() } }
     val w = j.getJSONArray("wheels")
     val lut = j.optString("lut").takeIf { it in context.assets.list("luts").orEmpty() }

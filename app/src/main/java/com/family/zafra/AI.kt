@@ -151,7 +151,7 @@ fun Mix.duck(t: Long): Float {
     return level
 }
 
-fun MixViewModel.cleanVoice(context: Context) = longJob("Voice saaf ho rahi hai") {
+fun MixViewModel.cleanVoice(context: Context) = longJob("Cleaning voice...") {
     if (mix.value.clips.none { it.track == Track.A1 }) extractToA1()
     mix.value.clips.filter { it.track == Track.A1 && it.speech.isEmpty() }.forEach { c ->
         val out = File(context.filesDir, "clean_${System.nanoTime()}.wav")
@@ -179,9 +179,9 @@ fun speechChunks(energy: List<Float>, hopMs: Double, totalMs: Long): List<LongRa
         parts
     }.filter { it.last - it.first > 250 }
 
-fun MixViewModel.autoCaption(context: Context, model: SpeechModel) = longJob("Captions ban rahe hain") {
+fun MixViewModel.autoCaption(context: Context, model: SpeechModel) = longJob("Generating captions...") {
     val video = mix.value.video ?: return@longJob
-    require(mix.value.videoMs <= 600_000) { "10 minute tak ka video chunein" }
+    require(mix.value.videoMs <= 600_000) { "Please choose a video up to 10 minutes" }
     val audio = FloatArray(((mix.value.videoMs + 1000) * 16).toInt())
     var size = 0
     decodeMono(context, video, 16_000) { chunk -> for (s in chunk) if (size < audio.size) audio[size++] = s / 32768f }
@@ -210,7 +210,7 @@ fun MixViewModel.autoCaption(context: Context, model: SpeechModel) = longJob("Ca
             }
         } finally { recognizer.release() }
     }
-    require(captions.value.isNotEmpty()) { "Koi speech nahi mili" }
+    require(captions.value.isNotEmpty()) { "No speech detected" }
 }
 
 /** Current 3-word group aur active word; word timing lambai se andaza hai. */

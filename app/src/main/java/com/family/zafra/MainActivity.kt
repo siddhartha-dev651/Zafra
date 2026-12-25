@@ -33,16 +33,42 @@ import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.delay
 import kotlin.math.log10
 
-private val Kesar = Color(0xFFE85D04)
+val ZafraBg = Color(0xFF121212)
+val ZafraPanel = Color(0xFF1E1E1E)
+val ZafraBtn = Color(0xFF2C2C2C)
+val ZafraPurple = Color(0xFF7C5CFF)
+val ZafraText = Color(0xFFEDEDED)
+val ZafraMuted = Color(0xFFA0A0A0)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = 0xFF121212.toInt()
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = 0xFF121212.toInt()
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(
-                primary = Kesar, secondaryContainer = Color(0xFFFFF3E6), background = Color.White,
-                surface = Color(0xFFFFFBF7), onSurface = Color(0xFF1F1A17)
-            )) { Surface(Modifier.fillMaxSize()) { ZafraRoot(intent?.data) } }
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = ZafraPurple,
+                    onPrimary = Color.White,
+                    secondary = ZafraBtn,
+                    onSecondary = Color.White,
+                    secondaryContainer = ZafraBtn,
+                    onSecondaryContainer = Color.White,
+                    background = ZafraBg,
+                    onBackground = ZafraText,
+                    surface = ZafraPanel,
+                    onSurface = ZafraText,
+                    surfaceVariant = ZafraPanel,
+                    onSurfaceVariant = ZafraMuted,
+                    outline = Color(0xFF3A3A3A)
+                )
+            ) {
+                Surface(Modifier.fillMaxSize(), color = ZafraBg, contentColor = ZafraText) {
+                    ZafraRoot(intent?.data)
+                }
+            }
         }
     }
 }
@@ -51,6 +77,7 @@ class MainActivity : ComponentActivity() {
 fun ZafraScreen(vm: MixViewModel = viewModel(), onHome: () -> Unit = {}) {
     val context = LocalContext.current
     val m by vm.mix.collectAsState()
+    val done by vm.done.collectAsState()
     val recording by vm.recording.collectAsState()
     val preview = remember { Preview(context.applicationContext) }
     DisposableEffect(Unit) { onDispose { vm.recording.value = false; preview.release() } }
@@ -95,7 +122,7 @@ fun ZafraScreen(vm: MixViewModel = viewModel(), onHome: () -> Unit = {}) {
     }
 
     val pickVideo = rememberLauncherForActivityResult(PickVisualMedia()) { it?.let(vm::setVideo) }
-    val pickAudio = rememberLauncherForActivityResult(OpenDocument()) { it?.let { uri -> vm.add(target, uri, head) } }
+    val pickAudio = rememberLauncherForActivityResult(OpenDocument()) { it?.let { uri -> vm.add(target, uri, head); tab = "" } }
     val mic = rememberLauncherForActivityResult(RequestPermission()) { ok ->
         if (ok && m.video != null) {
             vm.recording.value = true
@@ -104,9 +131,10 @@ fun ZafraScreen(vm: MixViewModel = viewModel(), onHome: () -> Unit = {}) {
         }
     }
     val busy = m.status.isNotEmpty() && !m.status.startsWith("Failed")
+    val normalBtn = ButtonDefaults.buttonColors(containerColor = ZafraBtn, contentColor = Color.White)
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-        Box(Modifier.fillMaxWidth().weight(1f).background(Color(0xFF1F1A17))) {
+    Column(Modifier.fillMaxSize().background(ZafraBg).safeDrawingPadding()) {
+        Box(Modifier.fillMaxWidth().weight(1f).background(Color.Black)) {
             AndroidView({ PlayerView(it).apply { player = preview.video } }, Modifier.fillMaxSize())
             CaptionPreview(vm, head, Modifier.align(Alignment.BottomCenter))
             if (tab == "Voice") Text(
@@ -114,16 +142,32 @@ fun ZafraScreen(vm: MixViewModel = viewModel(), onHome: () -> Unit = {}) {
                 modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(scroll).padding(top = 80.dp, bottom = 200.dp)
             )
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(m.status, Modifier.weight(1f), maxLines = 2)
-            TextButton(onHome, enabled = !recording) { Text("Tools") }
-            FilterChip(proxy != null, { if (proxy != null) vm.proxy.value = null else vm.makeProxy() }, { Text("Half Res") },
-                enabled = m.video != null && !busy)
+        Row(
+            Modifier.fillMaxWidth().background(ZafraPanel).padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(m.status.ifEmpty { done }, Modifier.weight(1f), maxLines = 2, color = ZafraMuted, fontSize = 13.sp)
+            Button(onHome, enabled = !recording, colors = normalBtn, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                Text("Tools")
+            }
+            FilterChip(
+                selected = proxy != null,
+                onClick = { if (proxy != null) vm.proxy.value = null else vm.makeProxy() },
+                label = { Text("Half Res") },
+                enabled = m.video != null && !busy,
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = ZafraBtn,
+                    labelColor = Color.White,
+                    selectedContainerColor = ZafraPurple,
+                    selectedLabelColor = Color.White
+                )
+            )
             Button(vm::export, enabled = m.video != null && !busy) { Text("Export") }
         }
         if (tab == "Color") GradeInspector(vm) else if (tab == "Voice") {
-            Column(Modifier.height(280.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
-                OutlinedTextField(script, { script = it }, Modifier.fillMaxWidth(), label = { Text("Script paste karein") }, maxLines = 4)
+            Column(Modifier.height(280.dp).background(ZafraPanel).verticalScroll(rememberScrollState()).padding(12.dp)) {
+                OutlinedTextField(script, { script = it }, Modifier.fillMaxWidth(), label = { Text("Paste your script") }, maxLines = 4)
                 Knob("Scroll speed", speed, 10f..100f) { speed = it }
                 Knob("Text opacity", opacity, .2f..1f) { opacity = it }
                 Button(
@@ -132,55 +176,79 @@ fun ZafraScreen(vm: MixViewModel = viewModel(), onHome: () -> Unit = {}) {
                 ) { Text(if (recording) "Stop recording" else "Record on A1") }
             }
         } else {
-            Row(Modifier.fillMaxWidth().height(280.dp).padding(8.dp)) {
+            Row(Modifier.fillMaxWidth().height(280.dp).background(ZafraPanel).padding(8.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     V3Lane(vm, m.videoMs, head) { tab = "Captions" }
-                    Text("V1 Main Video")
-                    Box(Modifier.fillMaxWidth().height(32.dp).background(if (m.video != null) Color(0xFF2563EB) else Color(0xFFFFF3E6)))
+                    Text("V1 Main Video", color = ZafraText, fontSize = 13.sp)
+                    Box(Modifier.fillMaxWidth().height(32.dp).background(if (m.video != null) ZafraPurple else ZafraBtn))
                     Track.entries.forEach { track ->
-                        Text(track.label, color = Color(track.color))
+                        Text(track.label, color = ZafraMuted, fontSize = 13.sp)
                         Lane(m, track, head) { selected = it }
                     }
                 }
                 Canvas(Modifier.padding(start = 6.dp).width(14.dp).fillMaxHeight()) {
                     val db = 20 * log10(level.coerceAtLeast(.001f))
                     val h = size.height * ((db + 60) / 60).coerceIn(0f, 1f)
-                    drawRect(Color(0xFF1F1A17))
+                    drawRect(ZafraBg)
                     val color = if (db > -3) Color(0xFFDC2626) else if (db > -12) Color(0xFFFAA307) else Color(0xFF16A34A)
                     drawRect(color, Offset(0f, size.height - h), Size(size.width, h))
                 }
             }
         }
-        NavigationBar {
+        NavigationBar(containerColor = ZafraPanel, contentColor = ZafraText) {
             listOf("Media", "Audio", "Library", "Voice", "Color", "Photo", "AI").forEach { name ->
-                NavigationBarItem(tab == name, { if (!recording) tab = if (tab == name) "" else name },
-                    icon = {}, label = { Text(name) })
+                NavigationBarItem(
+                    selected = tab == name,
+                    onClick = { if (!recording) tab = if (tab == name) "" else name },
+                    icon = {},
+                    label = { Text(name, fontSize = 11.sp, maxLines = 1) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = Color.White,
+                        selectedTextColor = Color.White,
+                        indicatorColor = ZafraPurple,
+                        unselectedIconColor = ZafraMuted,
+                        unselectedTextColor = ZafraMuted
+                    )
+                )
             }
         }
     }
 
-    if (tab == "Media" || tab == "Audio" || tab == "Library") ModalBottomSheet({ tab = "" }) {
-        Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+    if (tab == "Media" || tab == "Audio" || tab == "Library") ModalBottomSheet({ tab = "" }, containerColor = ZafraPanel, contentColor = ZafraText) {
+        Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (tab) {
                 "Media" -> {
-                    Button({ pickVideo.launch(PickVisualMediaRequest(PickVisualMedia.VideoOnly)) }, enabled = !busy) { Text("Choose video") }
-                    OutlinedButton({ vm.extractAudio(); tab = "" }, enabled = m.video != null && !busy) { Text("Extract audio to A1") }
+                    Button({ pickVideo.launch(PickVisualMediaRequest(PickVisualMedia.VideoOnly)) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                        Text("Choose video")
+                    }
+                    Button({ vm.extractAudio(); tab = "" }, enabled = m.video != null && !busy, colors = normalBtn, modifier = Modifier.fillMaxWidth()) {
+                        Text("Extract audio to A1")
+                    }
                 }
                 "Audio" -> {
                     Knob("Original video ${(m.videoVol * 100).toInt()}%", m.videoVol, 0f..2f) { v -> vm.edit { it.copy(videoVol = v) } }
                     Knob("BG music ${(m.musicVol * 100).toInt()}%", m.musicVol, 0f..1f) { v -> vm.edit { it.copy(musicVol = v) } }
                     Track.entries.forEach { t ->
-                        OutlinedButton({ target = t; pickAudio.launch(arrayOf("audio/*")) }, enabled = m.video != null && !busy) {
-                            Text("Add file to ${t.label}")
+                        Button({ target = t; pickAudio.launch(arrayOf("audio/*")) }, enabled = m.video != null && !busy, colors = normalBtn, modifier = Modifier.fillMaxWidth()) {
+                            Text("Add audio file to ${t.label}")
                         }
                     }
                 }
                 else -> {
-                    if (vm.library.isEmpty()) Text("Library khali hai. assets/library/catalog.json mein tracks add karein.")
+                    if (m.video == null) Text("Choose a video first to add music.", color = ZafraMuted)
+                    Button({ target = Track.A3; pickAudio.launch(arrayOf("audio/*")) }, enabled = m.video != null && !busy, modifier = Modifier.fillMaxWidth()) {
+                        Text("Pick song from phone (A3 Music)")
+                    }
+                    Button({ target = Track.A2; pickAudio.launch(arrayOf("audio/*")) }, enabled = m.video != null && !busy, colors = normalBtn, modifier = Modifier.fillMaxWidth()) {
+                        Text("Pick SFX from phone (A2)")
+                    }
+                    if (vm.library.isEmpty()) {
+                        Text("No built-in tracks yet. Pick any song from your phone above.", color = ZafraMuted)
+                    }
                     vm.library.groupBy { it.mood }.forEach { (mood, items) ->
-                        Text(mood, style = MaterialTheme.typography.titleMedium)
+                        Text(mood, style = MaterialTheme.typography.titleMedium, color = ZafraText)
                         items.forEach { item ->
-                            TextButton({ vm.addFromLibrary(item, head); tab = "" }, enabled = m.video != null && !busy) {
+                            Button({ vm.addFromLibrary(item, head); tab = "" }, enabled = m.video != null && !busy, colors = normalBtn, modifier = Modifier.fillMaxWidth()) {
                                 Text("${item.title} (${item.track.label})")
                             }
                         }
@@ -194,19 +262,21 @@ fun ZafraScreen(vm: MixViewModel = viewModel(), onHome: () -> Unit = {}) {
     if (tab == "AI" || tab == "Captions") AiSheet(vm, busy) { tab = "" }
 
     m.clips.find { it.id == selected }?.let { c ->
-        ModalBottomSheet({ selected = null }) {
-            Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
-                Text("${c.title} on ${c.track.label}")
+        ModalBottomSheet({ selected = null }, containerColor = ZafraPanel, contentColor = ZafraText) {
+            Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("${c.title} on ${c.track.label}", style = MaterialTheme.typography.titleMedium, color = ZafraText)
                 Knob("Start ${c.startMs / 1000}s", c.startMs.toFloat(), 0f..m.videoMs.toFloat()) { vm.change(c.copy(startMs = it.toLong())) }
                 Knob("Trim start ${c.trimMs / 1000}s", c.trimMs.toFloat(), 0f..(c.srcMs - 500).coerceAtLeast(0).toFloat()) { vm.change(c.copy(trimMs = it.toLong())) }
                 Knob("Clip volume ${(c.volume * 100).toInt()}%", c.volume, 0f..1f) { vm.change(c.copy(volume = it)) }
                 Knob("Fade in ${c.fadeInMs / 1000f}s", c.fadeInMs.toFloat(), 0f..5000f) { vm.change(c.copy(fadeInMs = it.toLong())) }
                 Knob("Fade out ${c.fadeOutMs / 1000f}s", c.fadeOutMs.toFloat(), 0f..5000f) { vm.change(c.copy(fadeOutMs = it.toLong())) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Loop", Modifier.weight(1f))
+                    Text("Loop", Modifier.weight(1f), color = ZafraText)
                     Switch(c.loop, { vm.change(c.copy(loop = it)) })
                 }
-                TextButton({ vm.edit { it.copy(clips = it.clips.filter { x -> x.id != c.id }) } }) { Text("Delete clip") }
+                Button({ vm.edit { it.copy(clips = it.clips.filter { x -> x.id != c.id }) } }, colors = normalBtn, modifier = Modifier.fillMaxWidth()) {
+                    Text("Delete clip")
+                }
             }
         }
     }
@@ -214,15 +284,23 @@ fun ZafraScreen(vm: MixViewModel = viewModel(), onHome: () -> Unit = {}) {
 
 @Composable
 private fun Knob(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {
-    Text(label)
-    Slider(value, onChange, valueRange = range)
+    Text(label, color = ZafraMuted, fontSize = 13.sp)
+    Slider(
+        value = value,
+        onValueChange = onChange,
+        valueRange = range,
+        colors = SliderDefaults.colors(
+            thumbColor = ZafraPurple,
+            activeTrackColor = ZafraPurple,
+            inactiveTrackColor = ZafraBtn
+        )
+    )
 }
 
-/** Ek lane; overlapping clips par tap karne se sabse naya clip select hota hai. */
 @Composable
 private fun Lane(m: Mix, track: Track, head: Long, onSelect: (Long) -> Unit) {
     val clips = m.clips.filter { it.track == track }
-    Canvas(Modifier.fillMaxWidth().height(36.dp).background(Color(0xFFFFF3E6)).pointerInput(clips, m.videoMs) {
+    Canvas(Modifier.fillMaxWidth().height(36.dp).background(ZafraBg).pointerInput(clips, m.videoMs) {
         detectTapGestures { o ->
             val ms = (o.x / size.width * m.videoMs).toLong()
             clips.lastOrNull { ms >= it.startMs && ms <= it.startMs + m.length(it) }?.let { onSelect(it.id) }
@@ -243,6 +321,6 @@ private fun Lane(m: Mix, track: Track, head: Long, onSelect: (Long) -> Unit) {
                 i += 6f
             }
         }
-        drawRect(Color(0xFF1F1A17), Offset(head * pxPerMs, 0f), Size(3f, size.height))
+        drawRect(Color.White, Offset(head * pxPerMs, 0f), Size(3f, size.height))
     }
 }

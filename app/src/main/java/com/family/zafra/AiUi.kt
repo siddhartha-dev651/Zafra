@@ -34,7 +34,7 @@ private val modelFiles = listOf("encoder.int8.onnx", "decoder.int8.onnx", "token
 fun modelDir(context: Context, model: SpeechModel) = File(context.filesDir, "models/${model.id}")
 fun installed(context: Context, model: SpeechModel) = modelFiles.all { File(modelDir(context, model), it).exists() }
 
-fun MixViewModel.downloadModel(context: Context, base: String, model: SpeechModel) = longJob("Model download ho raha hai") {
+fun MixViewModel.downloadModel(context: Context, base: String, model: SpeechModel) = longJob("Downloading model...") {
     require(base.startsWith("https://")) { "https:// URL daalein" }
     try {
         withContext(Dispatchers.IO) {
@@ -62,7 +62,7 @@ fun MixViewModel.downloadModel(context: Context, base: String, model: SpeechMode
                         }
                     }
                     check(total <= 0 || part.length() == total) { "Download adhoora: $name" }
-                    check(part.renameTo(target)) { "File save nahi hui: $name" }
+                    check(part.renameTo(target)) { "Could not save file: $name" }
                 } finally { connection.disconnect() }
             }
         }
@@ -74,7 +74,7 @@ fun AiSheet(vm: MixViewModel, busy: Boolean, close: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val m by vm.mix.collectAsState()
     val captions by vm.captions.collectAsState()
-    ModalBottomSheet(close, containerColor = Color(0xFFFFF3E6)) {
+    ModalBottomSheet(close, containerColor = Color(0xFF1E1E1E)) {
         LazyColumn(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             item {
                 Text(m.status)
@@ -131,7 +131,7 @@ fun CaptionPreview(vm: MixViewModel, head: Long, modifier: Modifier) {
     val (words, active) = wordsAt(captions, head) ?: return
     Text(buildAnnotatedString {
         words.forEachIndexed { i, word ->
-            withStyle(SpanStyle(color = if (i == active) Color(0xFFFAA307) else Color.White)) { append("$word ") }
+            withStyle(SpanStyle(color = if (i == active) Color(0xFF7C5CFF) else Color.White)) { append("$word ") }
         }
     }, modifier.padding(bottom = 56.dp).background(Color(0x80000000)).padding(6.dp), fontSize = 22.sp, fontWeight = FontWeight.Bold)
 }
@@ -140,12 +140,12 @@ fun CaptionPreview(vm: MixViewModel, head: Long, modifier: Modifier) {
 fun V3Lane(vm: MixViewModel, videoMs: Long, head: Long, onOpen: () -> Unit) {
     val captions by vm.captions.collectAsState()
     Text("V3 Titles / GFX", color = Color(0xFF7C3AED))
-    Canvas(Modifier.fillMaxWidth().height(32.dp).background(Color(0xFFFFF3E6)).clickable(onClick = onOpen)) {
+    Canvas(Modifier.fillMaxWidth().height(32.dp).background(Color(0xFF1E1E1E)).clickable(onClick = onOpen)) {
         if (videoMs <= 0) return@Canvas
         val px = size.width / videoMs
         captions.forEach {
             drawRect(Color(0xFF7C3AED), Offset(it.startMs * px, 0f), Size(((it.endMs - it.startMs) * px - 2f).coerceAtLeast(1f), size.height))
         }
-        drawRect(Color(0xFF1F1A17), Offset(head * px, 0f), Size(3f, size.height))
+        drawRect(Color.White, Offset(head * px, 0f), Size(3f, size.height))
     }
 }
